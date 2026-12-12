@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="soft_light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#234B9E" id="metaThemeColor" />
+  <meta name="description" content="Axiom Math — Ultra-fast 100% offline hybrid math studio for Bangladeshi students & accounting users. Scientific Calculator, AI Solver (BN/EN), Interactive Formulas, 2D Graphs, Geometry, and Finance." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Axiom Math" />
+
+  <title>Axiom Math — Hybrid Math Studio</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./pwa-icon.svg" />
+  <link rel="apple-touch-icon" href="./pwa-icon-192.png" />
+
+  <!-- Bundled & SW-Cached Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX + mathjs (Pre-cached 100% offline with all KaTeX web fonts by sw.js) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="./pwa-styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Editorial Header -->
+    <header class="app-header">
+      <div class="header-row">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">∑</div>
+          <span class="brand-title">Axiom Math</span>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="header-pill" id="headerLevelPill" title="Switch Academic Level & Angle Mode">
+            <span id="headerLevelText">School • DEG</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+
+          <button type="button" class="header-icon-btn" id="headerShareBtn" aria-label="Share or Install App" title="Share / Install PWA">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+          </button>
+
+          <button type="button" class="header-pill primary-pill" id="headerThemeBtn" aria-label="Display & Comfort Settings">
+            <span id="headerThemeIcon" aria-hidden="true">☀</span>
+            <span id="headerThemeText">Soft</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="offline-strip" id="offlineStrip" role="status" aria-live="polite">
+        <span>●</span>
+        <span>Offline Mode • Core Ready (Calculator, Formulas, Graphs, Geometry &amp; Finance 100% Active)</span>
+      </div>
+    </header>
+
+    <!-- Main Body (Responsive Desktop Side Rail + 3-Tab Stage) -->
+    <div class="app-body">
+      <nav class="side-rail" aria-label="Main navigation">
+        <button type="button" class="nav-btn active" data-tab="calculator">
+          <span class="nav-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/></svg>
+          </span>
+          <span>Calculator</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="solver">
+          <span class="nav-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+          </span>
+          <span>AI Solver</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="formulas">
+          <span class="nav-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <span>Formulas</span>
+        </button>
+      </nav>
+
+      <main class="main-stage">
+        <!-- ============================================================
+             TAB 1: ZERO-SCROLL SCIENTIFIC CALCULATOR
+             ============================================================ -->
+        <section class="tab-panel active" id="tab-calculator" aria-label="Scientific Calculator">
+          <div class="calc-layout">
+            <!-- Pinned Display Card -->
+            <div class="calc-display-card">
+              <div class="calc-display-top">
+                <div class="calc-badges">
+                  <button type="button" class="mini-chip active-chip" id="calcAngleBtn">DEG</button>
+                  <button type="button" class="mini-chip" id="calcSciToggleBtn">Sci</button>
+                  <button type="button" class="mini-chip" id="calcSdBtn" title="Toggle Fraction / Decimal (S⇔D)">S⇔D</button>
+                  <span class="mini-chip emerald-chip" id="calcMemBadge" style="display:none;">M</span>
+                </div>
+                <div class="calc-badges">
+                  <button type="button" class="mini-chip" id="calcHistoryBtn">History</button>
+                  <button type="button" class="mini-chip active-chip" id="calcExplainBtn">Explain →</button>
+                </div>
+              </div>
+
+              <!-- Tap-Anywhere Editable Expression -->
+              <div class="expr-editable-wrap" id="exprEditableWrap" role="textbox" aria-label="Expression input">
+                <div class="expr-tokens" id="exprTokens"></div>
+              </div>
+
+              <div class="katex-preview-line" id="katexPreviewLine"></div>
+
+              <div class="calc-result-row">
+                <span class="font-mono" style="font-size:11px;color:var(--ink-secondary);" id="calcAnsLabel">Ans: 0</span>
+                <div class="calc-result-value" id="calcResultValue">0</div>
+              </div>
+            </div>
+
+            <!-- Academic Level Quick Shortcuts & Memory Strip -->
+            <div class="calc-utility-strip" id="calcUtilityStrip"></div>
+
+            <!-- Collapsible Scientific Key Strip -->
+            <div class="sci-grid" id="sciGrid">
+              <button type="button" class="key-btn sci-key" id="key2ndBtn" data-action="2nd">2nd</button>
+              <button type="button" class="key-btn sci-key" id="keySinBtn" data-sci="sin">sin</button>
+              <button type="button" class="key-btn sci-key" id="keyCosBtn" data-sci="cos">cos</button>
+              <button type="button" class="key-btn sci-key" id="keyTanBtn" data-sci="tan">tan</button>
+              <button type="button" class="key-btn sci-key" data-token="sqrt(">√</button>
+
+              <button type="button" class="key-btn sci-key" data-action="fraction" title="Stacked Fraction">
+                <span class="frac-icon"><span class="frac-box"></span><span class="frac-bar"></span><span class="frac-box"></span></span>
+              </button>
+              <button type="button" class="key-btn sci-key" data-token="log10(">log</button>
+              <button type="button" class="key-btn sci-key" data-token="ln(">ln</button>
+              <button type="button" class="key-btn sci-key" data-token="^">xʸ</button>
+              <button type="button" class="key-btn sci-key" data-token="pi">π</button>
+
+              <button type="button" class="key-btn sci-key" data-token="nCr(">nCr</button>
+              <button type="button" class="key-btn sci-key" data-token="nPr(">nPr</button>
+              <button type="button" class="key-btn sci-key" data-token="!">n!</button>
+              <button type="button" class="key-btn sci-key" data-token="e">e</button>
+              <button type="button" class="key-btn sci-key" data-action="ans">Ans</button>
+            </div>
+
+            <!-- Core 4x5 Tactile Keypad (Zero-Scroll Auto-Fit) -->
+            <div class="keypad-grid" id="keypadGrid">
+              <button type="button" class="key-btn danger-key" data-action="clear">AC</button>
+              <button type="button" class="key-btn op-key" data-action="paren">( )</button>
+              <button type="button" class="key-btn op-key" data-token="%">%</button>
+              <button type="button" class="key-btn op-key" data-token="÷">÷</button>
+
+              <button type="button" class="key-btn" data-token="7">7</button>
+              <button type="button" class="key-btn" data-token="8">8</button>
+              <button type="button" class="key-btn" data-token="9">9</button>
+              <button type="button" class="key-btn op-key" data-token="×">×</button>
+
+              <button type="button" class="key-btn" data-token="4">4</button>
+              <button type="button" class="key-btn" data-token="5">5</button>
+              <button type="button" class="key-btn" data-token="6">6</button>
+              <button type="button" class="key-btn op-key" data-token="-">−</button>
+
+              <button type="button" class="key-btn" data-token="1">1</button>
+              <button type="button" class="key-btn" data-token="2">2</button>
+              <button type="button" class="key-btn" data-token="3">3</button>
+              <button type="button" class="key-btn op-key" data-token="+">+</button>
+
+              <button type="button" class="key-btn" data-action="sign">±</button>
+              <button type="button" class="key-btn" data-token="0">0</button>
+              <button type="button" class="key-btn" data-token=".">.</button>
+              <button type="button" class="key-btn danger-key" data-action="backspace" aria-label="Backspace">⌫</button>
+            </div>
+
+            <!-- Dedicated Full-Width Equals Bar (or merged neatly — let's keep 5th row crisp!) -->
+            <button type="button" class="key-btn equals-key" style="flex:0 0 clamp(42px, 6.2dvh, 52px);border-radius:14px;" data-action="equals" id="calcEqualsBtn">=</button>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB 2: BANGLADESHI STUDENT-FIRST AI SOLVER
+             ============================================================ -->
+        <section class="tab-panel" id="tab-solver" aria-label="AI Math Solver">
+          <div class="scroll-pane">
+            <div class="pane-inner">
+              <div class="card">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                  <div>
+                    <h2 class="section-title">Bangladeshi Student AI Solver</h2>
+                    <p class="section-subtitle">সহজ বাংলা ব্যাখ্যা + English Math Terms &amp; 0–9 Numerals</p>
+                  </div>
+                  <button type="button" class="mini-chip active-chip" id="openApiKeyBtn">Gemini Key</button>
+                </div>
+
+                <textarea id="solverInput" class="textarea-field font-mono" placeholder="Write any equation, NCTB math, calculus, matrix, or word problem... e.g. x^2 - 5x + 6 = 0"></textarea>
+
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;">
+                  <button type="button" class="btn-primary" id="solverSubmitBtn" style="flex:1 1 180px;">
+                    <span>✦ Solve in 1 Sentence</span>
+                  </button>
+                  <label class="btn-outline" style="cursor:pointer;">
+                    <input type="file" id="solverPhotoInput" accept="image/*" style="display:none;" />
+                    <span>📷 Photo</span>
+                  </label>
+                  <button type="button" class="btn-outline" id="solverClearBtn">Clear</button>
+                </div>
+
+                <div id="solverPhotoPreviewWrap" style="display:none;margin-top:10px;align-items:center;gap:10px;background:var(--bg);padding:8px;border-radius:12px;border:1px solid var(--border);">
+                  <img id="solverPhotoImg" alt="Attached math problem" style="width:52px;height:52px;object-fit:cover;border-radius:8px;" />
+                  <div style="flex:1;font-size:12px;color:var(--ink-secondary);">Photo attached for Gemini multimodal solve</div>
+                  <button type="button" class="mini-chip" id="removePhotoBtn">Remove</button>
+                </div>
+
+                <div style="margin-top:12px;">
+                  <div class="field-label">Quick Samples (Level-Aware)</div>
+                  <div class="chip-row" id="solverSamplesRow"></div>
+                </div>
+              </div>
+
+              <!-- Solution Card (One-Sentence Default + BN|EN Pill + Expandable Step-by-Step) -->
+              <div id="solverResultContainer"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB 3: FORMULAS, 2D GRAPH, GEOMETRY, FINANCE ৳, HISTORY
+             ============================================================ -->
+        <section class="tab-panel" id="tab-formulas" aria-label="Formulas and Visual Tools">
+          <div class="scroll-pane">
+            <div class="pane-inner">
+              <div class="chip-row" id="formulasSubTabs">
+                <button type="button" class="tab-chip active" data-subtab="formulas">Formulas</button>
+                <button type="button" class="tab-chip" data-subtab="graph">2D Graph</button>
+                <button type="button" class="tab-chip" data-subtab="geometry">Geometry</button>
+                <button type="button" class="tab-chip" data-subtab="finance">Finance ৳</button>
+                <button type="button" class="tab-chip" data-subtab="history">History</button>
+              </div>
+
+              <!-- Sub-tab 1: Interactive Formulas -->
+              <div id="subtab-formulas" class="subtab-pane" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="card" style="padding:12px 14px;">
+                  <input type="search" id="formulaSearchInput" class="input-field" placeholder="Search formula (Quadratic, Trigonometry, Calculus, VAT, Interest...)" />
+                  <div class="chip-row" id="formulaFilterRow" style="margin-top:9px;"></div>
+                </div>
+                <div id="formulasList" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+
+              <!-- Sub-tab 2: Offline 2D Graph Plotter -->
+              <div id="subtab-graph" class="subtab-pane" style="display:none;flex-direction:column;gap:12px;">
+                <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                      <h3 class="section-title" style="font-size:17px;">2D Interactive Graph Plotter</h3>
+                      <p class="section-subtitle">Drag to pan • Pinch or buttons to zoom • Auto roots &amp; intersections</p>
+                    </div>
+                    <button type="button" class="mini-chip active-chip" id="saveGraphBtn">Save</button>
+                  </div>
+
+                  <div class="input-grid-2">
+                    <div>
+                      <label class="field-label" for="graphFxInput">f(x) — Primary Curve</label>
+                      <input id="graphFxInput" class="input-field font-mono" value="x^2 - 4" />
+                    </div>
+                    <div>
+                      <label class="field-label" for="graphGxInput">g(x) — Second Curve (optional)</label>
+                      <input id="graphGxInput" class="input-field font-mono" value="x + 2" />
+                    </div>
+                  </div>
+
+                  <canvas id="graphCanvas" class="canvas-stage"></canvas>
+
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="btn-outline" id="graphZoomIn">Zoom +</button>
+                      <button type="button" class="btn-outline" id="graphZoomOut">Zoom −</button>
+                      <button type="button" class="btn-outline" id="graphReset">Reset</button>
+                    </div>
+                    <div class="chip-row" style="padding:0;">
+                      <button type="button" class="mini-chip" data-graph-preset="sin(x)|cos(x)">sin &amp; cos</button>
+                      <button type="button" class="mini-chip" data-graph-preset="x^2 - 4|x + 2">Parabola</button>
+                      <button type="button" class="mini-chip" data-graph-preset="x^3 - 3*x|0">Cubic</button>
+                    </div>
+                  </div>
+
+                  <div id="graphHighlights" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+                </div>
+
+                <div class="card" id="savedGraphsCard" style="display:none;">
+                  <div class="field-label" style="margin-bottom:8px;">Saved Graphs (Offline)</div>
+                  <div id="savedGraphsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+                </div>
+              </div>
+
+              <!-- Sub-tab 3: Visual 2D/3D Geometry -->
+              <div id="subtab-geometry" class="subtab-pane" style="display:none;flex-direction:column;gap:12px;">
+                <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+                  <div>
+                    <h3 class="section-title" style="font-size:17px;">Visual 2D / 3D Geometry</h3>
+                    <p class="section-subtitle">Interactive shapes for visual memory — 100% offline</p>
+                  </div>
+                  <div class="chip-row" id="geoShapeChips"></div>
+                  <canvas id="geoCanvas" class="geo-canvas"></canvas>
+                  <div class="input-grid-2" id="geoInputsGrid"></div>
+                  <div class="stat-grid" id="geoResultsGrid"></div>
+                </div>
+              </div>
+
+              <!-- Sub-tab 4: Finance & Accounting (৳) -->
+              <div id="subtab-finance" class="subtab-pane" style="display:none;flex-direction:column;gap:12px;">
+                <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+                  <div>
+                    <h3 class="section-title" style="font-size:17px;">Finance &amp; Accounting (৳ BDT)</h3>
+                    <p class="section-subtitle">VAT/Discount, Profit/Loss Margin, Simple/Compound Interest &amp; Loan EMI</p>
+                  </div>
+                  <div class="chip-row" id="financeModeChips"></div>
+                  <div class="input-grid-2" id="financeInputsGrid"></div>
+                  <div class="stat-grid" id="financeResultsGrid"></div>
+                </div>
+              </div>
+
+              <!-- Sub-tab 5: Offline History -->
+              <div id="subtab-history" class="subtab-pane" style="display:none;flex-direction:column;gap:12px;">
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <div>
+                      <h3 class="section-title" style="font-size:17px;">Calculation &amp; Solver History</h3>
+                      <p class="section-subtitle">Stored locally in your browser (100% offline)</p>
+                    </div>
+                    <button type="button" class="mini-chip" id="clearHistoryPageBtn">Clear All</button>
+                  </div>
+                  <div id="historyPageList" style="display:flex;flex-direction:column;gap:8px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile 3-Tab Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Bottom navigation">
+      <button type="button" class="nav-btn active" data-tab="calculator">
+        <span class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/></svg>
+        </span>
+        <span>Calculator</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="solver">
+        <span class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+        </span>
+        <span>AI Solver</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="formulas">
+        <span class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <span>Formulas</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: SMART STUDENT LEVEL ONBOARDING & QUICK-SWITCH
+       ===================================================================== -->
+  <div class="modal-backdrop" id="levelModal" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
+    <div class="modal-card">
+      <div>
+        <h2 class="section-title" id="levelModalTitle">আপনি কোন পর্যায়ের শিক্ষার্থী?</h2>
+        <p class="section-subtitle">Select Your Academic Level — automatically sets DEG/RAD &amp; highlights your toolkit.</p>
+      </div>
+
+      <button type="button" class="option-card" data-level="school">
+        <div class="swatch-dot" style="background:var(--primary-container);color:var(--primary);font-weight:700;">6-12</div>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:14px;">School / College (Class 6–12)</div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Auto DEG • Highlights NCTB Algebra, Geometry &amp; Trig • Hides Calculus clutter</div>
+        </div>
+      </button>
+
+      <button type="button" class="option-card" data-level="university">
+        <div class="swatch-dot" style="background:var(--emerald-bg);color:var(--emerald);font-weight:700;">∫dx</div>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:14px;">University / Higher Math</div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Auto RAD • Unlocks Calculus (∫, d/dx, lim), Matrix &amp; Vector tools</div>
+        </div>
+      </button>
+
+      <button type="button" class="option-card" data-level="general">
+        <div class="swatch-dot" style="background:var(--amber-bg);color:var(--amber);font-weight:700;">৳</div>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:14px;">General / Accounting User</div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Clean daily math layout prioritizing Finance &amp; Accounting (৳) toolkit</div>
+        </div>
+      </button>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid var(--border);">
+        <span style="font-size:12.5px;font-weight:600;">Angle Mode (কোণ):</span>
+        <div class="lang-toggle-pill">
+          <button type="button" class="lang-seg" id="modalDegBtn">DEG</button>
+          <button type="button" class="lang-seg" id="modalRadBtn">RAD</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-outline" id="closeLevelModalBtn">Close</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: APPEARANCE (3 THEMES) & SETTINGS SHEET
+       ===================================================================== -->
+  <div class="modal-backdrop sheet-align" id="themeSheet" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div>
+        <h2 class="section-title">Display &amp; Comfort</h2>
+        <p class="section-subtitle">Eye-friendly palettes for daytime, studio, or late-night study.</p>
+      </div>
+
+      <button type="button" class="option-card" data-theme-choice="soft_light">
+        <span class="swatch-dot" style="background:#EBEAE4;"><span class="swatch-dot-inner" style="background:#234B9E;"></span></span>
+        <div>
+          <div style="font-weight:700;font-size:14px;">Soft Light</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">Warm off-white paper canvas, zero harsh glare</div>
+        </div>
+      </button>
+
+      <button type="button" class="option-card" data-theme-choice="studio_dark">
+        <span class="swatch-dot" style="background:#131720;"><span class="swatch-dot-inner" style="background:#5B8DEF;"></span></span>
+        <div>
+          <div style="font-weight:700;font-size:14px;">Studio Dark</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">Matte charcoal slate for balanced contrast</div>
+        </div>
+      </button>
+
+      <button type="button" class="option-card" data-theme-choice="midnight_night">
+        <span class="swatch-dot" style="background:#080A0F;"><span class="swatch-dot-inner" style="background:#D4A254;"></span></span>
+        <div>
+          <div style="font-weight:700;font-size:14px;">Night Mode</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">Deep OLED midnight with warm low-blue amber</div>
+        </div>
+      </button>
+
+      <label style="display:flex;align-items:center;justify-content:space-between;padding:8px 4px;border-top:1px solid var(--border);font-size:13.5px;font-weight:600;">
+        <span>Keypress Vibration (Haptics)</span>
+        <input type="checkbox" id="hapticsToggle" checked style="width:18px;height:18px;accent-color:var(--primary);" />
+      </label>
+
+      <button type="button" class="btn-outline" id="closeThemeSheetBtn">Done</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: SHARE & INSTALL PWA SHEET
+       ===================================================================== -->
+  <div class="modal-backdrop sheet-align" id="shareSheet" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div>
+        <h2 class="section-title">Share &amp; Install Axiom Math</h2>
+        <p class="section-subtitle">যেকোনো Android বা iPhone ব্রাউজার থেকে ১-ক্লিকে ইনস্টল ও অফলাইনে ব্যবহার করুন।</p>
+      </div>
+
+      <button type="button" class="btn-primary" id="pwaInstallBtn" style="display:none;">
+        <span>⬇ Install App on Phone (Home Screen)</span>
+      </button>
+
+      <button type="button" class="btn-primary" id="webShareBtn">
+        <span>↗ Share App Link • বন্ধুদের পাঠান</span>
+      </button>
+
+      <button type="button" class="btn-outline" id="copyLinkBtn">Copy App URL</button>
+
+      <div style="font-size:12px;color:var(--ink-secondary);background:var(--bg);padding:11px 13px;border-radius:12px;border:1px solid var(--border);line-height:1.5;">
+        <strong>How to Install on Any Phone:</strong><br/>
+        • <strong>Android (Chrome):</strong> Tap ⋮ menu → <em>Add to Home screen / Install app</em>.<br/>
+        • <strong>iPhone (Safari):</strong> Tap Share ⎋ → <em>Add to Home Screen</em>.<br/>
+        • Once opened once, KaTeX, mathjs, Calculator, Graphs, Geometry &amp; Finance work <strong>100% offline</strong>!
+      </div>
+
+      <button type="button" class="btn-outline" id="closeShareSheetBtn">Close</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: OPTIONAL GEMINI API KEY (STORED ONLY IN LOCALSTORAGE)
+       ===================================================================== -->
+  <div class="modal-backdrop" id="apiKeyModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div>
+        <h2 class="section-title">Gemini AI Solver Setup</h2>
+        <p class="section-subtitle">Optional: Add your own Gemini API key (stored locally in your browser only) for full cloud AI + photo solving. Without a key, our built-in offline symbolic solver still solves equations, calculus, and algebra step-by-step!</p>
+      </div>
+      <div>
+        <label class="field-label" for="geminiKeyInput">Gemini API Key (saved in localStorage)</label>
+        <input type="password" id="geminiKeyInput" class="input-field font-mono" placeholder="AIza..." autocomplete="off" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-primary" id="saveApiKeyBtn" style="flex:1;">Save Key</button>
+        <button type="button" class="btn-outline" id="clearApiKeyBtn">Remove</button>
+      </div>
+      <button type="button" class="btn-outline" id="closeApiKeyModalBtn">Close</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 5: CALCULATOR HISTORY TAPE SHEET
+       ===================================================================== -->
+  <div class="modal-backdrop sheet-align" id="historySheet" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 class="section-title" style="margin:0;">History Tape</h2>
+        <button type="button" class="mini-chip" id="clearHistorySheetBtn">Clear All</button>
+      </div>
+      <div id="historySheetList" style="display:flex;flex-direction:column;gap:8px;max-height:50dvh;overflow-y:auto;"></div>
+      <button type="button" class="btn-outline" id="closeHistorySheetBtn">Close</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="./pwa-math.js"></script>
+  <script defer src="./pwa-app.js"></script>
+</body>
+</html>

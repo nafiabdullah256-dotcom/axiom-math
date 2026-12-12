@@ -1,0 +1,6 @@
+{
+  "name": "Axiom Math",
+  "description": "An editorial-grade universal scientific calculator and AI math solver that delivers crisp one-sentence solutions across every branch of mathematics with clean English numerals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
