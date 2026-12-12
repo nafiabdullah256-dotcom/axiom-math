@@ -25,7 +25,7 @@
   const LEVEL_META = {
     school: { pill: 'School', defaultDeg: true },
     university: { pill: 'Varsity', defaultDeg: false },
-    general: { pill: 'General', defaultDeg: true }
+    general: { pill: 'Accounting', defaultDeg: true }
   };
 
   const state = {
@@ -49,6 +49,7 @@
     lastResult: { ok: true, value: 0, formatted: '0', fraction: null },
 
     // Solver
+    solverBranch: 'All',
     attachedPhotoBase64: null,
     attachedPhotoMime: null,
     lastProblem: '',
@@ -57,7 +58,7 @@
 
     // Formulas / Tools
     formulaFilter: 'All',
-    expandedFormulaId: 'quad',
+    expandedFormulaId: 'acc_equation',
     geoShapeId: 'circle',
     financeModeId: 'vat',
 
@@ -144,15 +145,13 @@
       localStorage.setItem(STORAGE_KEYS.degree, String(state.isDegreeMode));
     }
 
-    // General / Accounting starts with cleaner compact calculator (scientific toggleable)
-    if (state.level === 'general') {
-      state.sciOpen = false;
-    } else {
-      state.sciOpen = true;
-    }
+    // Keep sin θ, cos θ, tan θ keypad visible by default for all levels (still collapsible via Sci pill)
+    state.sciOpen = true;
+    state.expandedFormulaId = state.level === 'general' ? 'acc_equation' : 'quad';
 
     updateLevelUi();
     renderCalcUtilityStrip();
+    renderSolverBranches();
     renderSolverSamples();
     renderFormulaFilters();
     renderFormulasList();
@@ -239,16 +238,18 @@
       );
     } else if (state.level === 'general') {
       items.push(
+        { label: 'হিসাববিজ্ঞান সূত্র (16)', act: 'open_accounting_formulas', accent: true },
         { label: '৳ VAT / Tax', act: 'open_finance', accent: true },
-        { label: '৳ Profit %', act: 'open_finance_profit', accent: true },
-        { label: '৳ Loan EMI', act: 'open_finance_emi', accent: true },
+        { label: '৳ Profit %', act: 'open_finance_profit' },
+        { label: '৳ Loan EMI', act: 'open_finance_emi' },
         { label: '2D Graph', act: 'open_graph' }
       );
     } else {
       items.push(
-        { label: '2D Graph', act: 'open_graph', accent: true },
-        { label: 'Geometry', act: 'open_geometry', accent: true },
-        { label: 'NCTB Formulas', act: 'open_formulas' }
+        { label: 'NCTB সূত্র (40)', act: 'open_formulas', accent: true },
+        { label: 'হিসাববিজ্ঞান', act: 'open_accounting_formulas', accent: true },
+        { label: '2D Graph', act: 'open_graph' },
+        { label: 'Geometry', act: 'open_geometry' }
       );
     }
 
@@ -397,32 +398,93 @@
   }
 
   // =========================================================================
-  // TAB 2: BANGLADESHI STUDENT-FIRST AI SOLVER (BN | EN + STEP-BY-STEP)
+  // TAB 2: BANGLADESHI STUDENT-FIRST AI SOLVER (BN | EN + 4-PART STEP-BY-STEP)
   // =========================================================================
-  function renderSolverSamples() {
-    const samplesByLevel = {
-      school: [
-        'x^2 - 5x + 6 = 0',
-        '3x + 7 = 22',
-        '2sin(30) + cos(60)',
-        'nCr(10, 3)'
-      ],
-      university: [
-        'd/dx (x^3 + 4x^2 - 5x)',
-        'integrate x^2 + 2x from 0 to 3',
-        'x^2 - 4x + 13 = 0',
-        'sin(pi/6) + cos(pi/3)'
-      ],
-      general: [
-        '2500 * 0.90 * 1.15',
-        '(1500 - 1200) / 1500 * 100',
-        '50000 * (1 + 0.09)^3',
-        '2x + 150 = 650'
-      ]
+  const SOLVER_BRANCH_SAMPLES = {
+    Accounting: [
+      'একটি মেশিনের ক্রয়মূল্য 500000 টাকা, ভগ্নাবশেষ মূল্য 50000 টাকা এবং আয়ুষ্কাল 5 বছর হলে সরলরৈখিক অবচয় কত?',
+      'Opening Stock 45000, Net Purchases 210000, Direct Expense 15000, Closing Stock 38000 হলে COGS কত?',
+      'Fixed Cost 120000, Selling Price 500, Variable Cost 300 হলে Break-Even Point (BEP) কত ইউনিট?',
+      'Current Assets 240000, Inventory 70000, Current Liabilities 120000 হলে Current Ratio ও Quick Ratio কত?'
+    ],
+    Algebra: [
+      'x^2 - 5x + 6 = 0',
+      '3x + 7 = 22',
+      'x + 1/x = 5 হলে x^2 + 1/x^2 এর মান কত?',
+      'সমান্তর ধারার প্রথম পদ a = 2, সাধারণ অন্তর d = 3 হলে প্রথম 10 পদের সমষ্টি কত?'
+    ],
+    Trigonometry: [
+      '2sin(30) + cos(60)',
+      'sin θ = 3/5 হলে cos θ এবং tan θ এর মান নির্ণয় করো',
+      'একটি গাছের ছায়া 20m এবং উন্নতি কোণ 30° হলে গাছটির উচ্চতা কত?'
+    ],
+    Geometry: [
+      'একটি সমকোণী ত্রিভুজের ভূমি 6cm এবং লম্ব 8cm হলে অতিভুজ ও ক্ষেত্রফল কত?',
+      'একটি বৃত্তের ব্যাসার্ধ r = 7cm হলে ক্ষেত্রফল ও পরিধি নির্ণয় করো',
+      'A(1, 2) এবং B(5, 6) বিন্দুদ্বয়ের দূরত্ব ও ঢাল (Slope) কত?'
+    ],
+    Statistics: [
+      'nCr(10, 3)',
+      'একটি ছক্কা নিক্ষেপ করলে জোড় সংখ্যা আসার সম্ভাবনা P(E) কত?',
+      '10, 14, 18, 22, 26 সংখ্যাগুলোর গাণিতিক গড় (Mean) ও মধ্যক (Median) নির্ণয় করো'
+    ],
+    Calculus: [
+      'd/dx (x^3 + 4x^2 - 5x)',
+      'integrate x^2 + 2x from 0 to 3',
+      'lim (x->0) sin(x)/x'
+    ]
+  };
+
+  function renderSolverBranches() {
+    const branches = ['All', 'Accounting', 'Algebra', 'Trigonometry', 'Geometry', 'Statistics', 'Calculus'];
+    const labels = {
+      All: 'সব বিষয় (All)',
+      Accounting: 'Accounting (হিসাববিজ্ঞান)',
+      Algebra: 'Algebra',
+      Trigonometry: 'Trigonometry',
+      Geometry: 'Geometry',
+      Statistics: 'Statistics',
+      Calculus: 'Calculus'
     };
-    const list = samplesByLevel[state.level] || samplesByLevel.school;
+    const visible = state.level === 'school'
+      ? branches.filter((b) => b !== 'Calculus')
+      : branches;
+    if (!visible.includes(state.solverBranch)) state.solverBranch = 'All';
+
+    const row = $('solverBranchRow');
+    if (!row) return;
+    row.innerHTML = visible
+      .map((b) => `<button type="button" class="mini-chip ${state.solverBranch === b ? 'active-chip' : ''}" data-sbranch="${b}">${labels[b]}</button>`)
+      .join('');
+  }
+
+  function renderSolverSamples() {
+    let list;
+    if (state.solverBranch !== 'All' && SOLVER_BRANCH_SAMPLES[state.solverBranch]) {
+      list = SOLVER_BRANCH_SAMPLES[state.solverBranch];
+    } else if (state.level === 'general') {
+      list = [
+        ...SOLVER_BRANCH_SAMPLES.Accounting.slice(0, 3),
+        '2500 * 0.90 * 1.15'
+      ];
+    } else if (state.level === 'university') {
+      list = [
+        SOLVER_BRANCH_SAMPLES.Calculus[0],
+        SOLVER_BRANCH_SAMPLES.Calculus[1],
+        SOLVER_BRANCH_SAMPLES.Accounting[0],
+        SOLVER_BRANCH_SAMPLES.Trigonometry[0]
+      ];
+    } else {
+      list = [
+        'x^2 - 5x + 6 = 0',
+        '2sin(30) + cos(60)',
+        SOLVER_BRANCH_SAMPLES.Accounting[0],
+        SOLVER_BRANCH_SAMPLES.Geometry[0]
+      ];
+    }
+
     $('solverSamplesRow').innerHTML = list
-      .map((s) => `<button type="button" class="mini-chip" data-sample="${window.AxiomMath.escapeHtml(s)}">${window.AxiomMath.escapeHtml(s)}</button>`)
+      .map((s) => `<button type="button" class="mini-chip" data-sample="${window.AxiomMath.escapeHtml(s)}">${window.AxiomMath.escapeHtml(s.length > 52 ? s.slice(0, 50) + '…' : s)}</button>`)
       .join('');
   }
 
@@ -434,24 +496,26 @@
     const levelLabel = state.level === 'university'
       ? 'University / Higher Math (RAD)'
       : state.level === 'general'
-        ? 'General / Accounting (BDT ৳)'
-        : 'Bangladeshi School / College Class 6-12 (NCTB, DEG)';
+        ? 'Bangladeshi Accounting & Finance (SSC/HSC/BBA, BDT ৳)'
+        : 'Bangladeshi School / College Class 6-12 (NCTB Math & Accounting, DEG)';
 
-    const promptText = `You are Axiom Math, an expert Bangladeshi math tutor.
+    const promptText = `You are Axiom Math, an expert Bangladeshi math & accounting tutor (NCTB Class 6-12, HSC, BBA, University).
 Academic Level: ${levelLabel}.
 Angle Mode: ${state.isDegreeMode ? 'DEG' : 'RAD'}.
 Language rule: ${isBn
-      ? 'Write natural, easy-to-understand Bengali (বাংলা) explanations while keeping ALL mathematical terms, formulas, symbols, and digits in English (e.g., Quadratic Equation, sin θ, Radius, 0-9).'
-      : 'Write crisp, clear English explanations with English math terms and 0-9 numerals.'}
+      ? 'Write natural, super-easy-to-understand Bengali (বাংলা) explanations while keeping ALL mathematical & accounting terms, formulas, symbols, and digits in English (e.g., Quadratic Equation, COGS, Depreciation, Current Ratio, sin θ, cos θ, Radius, BDT ৳, 0-9).'
+      : 'Write crisp, clear English explanations with English math & accounting terms and 0-9 numerals.'}
 Return STRICT JSON ONLY (no markdown fences) with these exact keys:
 {
-  "branch": "short math topic in English",
+  "branch": "short topic in English (e.g. Accounting • Depreciation, Trigonometry, Algebra)",
   "oneSentenceSolution": "complete accurate solution in ONE clear sentence",
-  "keyFormulaLatex": "key formula in clean LaTeX without $ signs",
-  "steps": ["Step 1...", "Step 2...", "Step 3..."],
+  "givenInfo": "concise list of given values/data from the problem",
+  "keyFormulaLatex": "main formula in clean LaTeX without $ signs",
+  "steps": ["Step 1 clear calculation...", "Step 2...", "Step 3..."],
+  "examTip": "one short helpful Bangladeshi exam or quick-check tip",
   "finalAnswer": "concise final numeric or symbolic answer using English 0-9 digits"
 }
-Problem: ${problem || 'Solve the math problem in the attached image.'}`;
+Problem: ${problem || 'Solve the math or accounting problem in the attached image.'}`;
 
     const parts = [{ text: promptText }];
     if (photoBase64 && photoMime) {
@@ -476,8 +540,10 @@ Problem: ${problem || 'Solve the math problem in the attached image.'}`;
       source: 'Gemini AI Cloud',
       branch: parsed.branch || 'Mathematics',
       oneSentenceSolution: parsed.oneSentenceSolution || '',
+      givenInfo: parsed.givenInfo || '',
       keyFormulaLatex: parsed.keyFormulaLatex || '',
       steps: Array.isArray(parsed.steps) ? parsed.steps : [],
+      examTip: parsed.examTip || '',
       finalAnswer: parsed.finalAnswer || ''
     };
   }
@@ -486,7 +552,7 @@ Problem: ${problem || 'Solve the math problem in the attached image.'}`;
     const inputEl = $('solverInput');
     const problem = (problemOverride !== null ? problemOverride : inputEl.value).trim();
     if (!problem && !state.attachedPhotoBase64) {
-      showToast('Write a math problem first');
+      showToast('প্রথমে একটি গণিত বা হিসাববিজ্ঞান প্রশ্ন লিখুন');
       return;
     }
     if (problemOverride !== null) inputEl.value = problem;
@@ -495,7 +561,7 @@ Problem: ${problem || 'Solve the math problem in the attached image.'}`;
 
     const btn = $('solverSubmitBtn');
     btn.disabled = true;
-    btn.innerHTML = '<span>Solving…</span>';
+    btn.innerHTML = '<span>সমাধান হচ্ছে…</span>';
 
     try {
       let solution = null;
@@ -523,7 +589,7 @@ Problem: ${problem || 'Solve the math problem in the attached image.'}`;
       }
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<span>✦ Solve in 1 Sentence</span>';
+      btn.innerHTML = '<span>✦ সমাধান করুন (Solve in 1 Sentence)</span>';
     }
   }
 
@@ -535,31 +601,57 @@ Problem: ${problem || 'Solve the math problem in the attached image.'}`;
       return;
     }
     const esc = window.AxiomMath.escapeHtml;
-    const formulaHtml = sol.keyFormulaLatex
-      ? `<div class="formula-banner"><div class="field-label">FORMULA</div>${window.AxiomMath.renderKatex(sol.keyFormulaLatex, true)}</div>`
-      : '';
+    const isBn = state.solverLang === 'bn';
+    const stepList = sol.steps || [];
 
-    const stepsHtml = (sol.steps || [])
-      .map((st, idx) => `
-        <div class="step-item">
-          <div class="step-num">${idx + 1}</div>
-          <div style="font-size:13.5px;line-height:1.5;">${esc(st)}</div>
+    const givenHtml = (sol.givenInfo || sol.keyFormulaLatex) ? `
+      <div class="step-section-box">
+        <div class="step-section-title">${isBn ? '1 · প্রদত্ত তথ্য ও মূল সূত্র (Given & Formula)' : '1 · Given Data & Key Formula'}</div>
+        ${sol.givenInfo ? `<div style="font-size:13px;line-height:1.5;color:var(--ink);">${esc(sol.givenInfo)}</div>` : ''}
+        ${sol.keyFormulaLatex ? `<div class="formula-banner" style="margin-top:6px;">${window.AxiomMath.renderKatex(sol.keyFormulaLatex, true)}</div>` : ''}
+      </div>
+    ` : '';
+
+    const stepsHtml = stepList.length ? `
+      <div class="step-section-box">
+        <div class="step-section-title">${isBn ? '2 · ধাপে ধাপে হিসাব (Step-by-Step Calculation)' : '2 · Step-by-Step Calculation'}</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          ${stepList.map((st, idx) => `
+            <div class="step-item">
+              <div class="step-num">${idx + 1}</div>
+              <div style="font-size:13.5px;line-height:1.55;">${esc(st)}</div>
+            </div>
+          `).join('')}
         </div>
-      `)
-      .join('');
+      </div>
+    ` : '';
+
+    const finalBoxHtml = `
+      <div class="step-section-box" style="background:var(--emerald-bg);border-color:transparent;">
+        <div class="step-section-title" style="color:var(--emerald-ink);">${isBn ? '3 · চূড়ান্ত উত্তর (Final Answer)' : '3 · Final Answer'}</div>
+        <div class="font-mono" style="font-size:16px;font-weight:700;color:var(--emerald-ink);">${esc(sol.finalAnswer)}</div>
+      </div>
+    `;
+
+    const tipHtml = sol.examTip ? `
+      <div class="step-tip-box">
+        <div class="step-section-title" style="color:var(--amber);">${isBn ? '4 · মনে রাখার টিপস (Exam Tip)' : '4 · Quick Exam Tip'}</div>
+        <div style="font-size:12.5px;line-height:1.5;color:var(--ink);">${esc(sol.examTip)}</div>
+      </div>
+    ` : '';
 
     wrap.innerHTML = `
       <div class="solution-card">
         <div class="solution-header">
           <span class="branch-badge">${esc(sol.branch)} • ${esc(sol.source)}</span>
           <div class="lang-toggle-pill" role="group" aria-label="Explanation language">
-            <button type="button" class="lang-seg ${state.solverLang === 'bn' ? 'active' : ''}" data-card-lang="bn">BN</button>
-            <button type="button" class="lang-seg ${state.solverLang === 'en' ? 'active' : ''}" data-card-lang="en">EN</button>
+            <button type="button" class="lang-seg ${isBn ? 'active' : ''}" data-card-lang="bn">BN</button>
+            <button type="button" class="lang-seg ${!isBn ? 'active' : ''}" data-card-lang="en">EN</button>
           </div>
         </div>
 
         <div>
-          <div class="field-label">ONE-SENTENCE SOLUTION</div>
+          <div class="field-label">ONE-SENTENCE SOLUTION (এক বাক্যে সমাধান)</div>
           <div class="one-sentence-box">${esc(sol.oneSentenceSolution)}</div>
         </div>
 
@@ -572,59 +664,83 @@ Problem: ${problem || 'Solve the math problem in the attached image.'}`;
         </div>
 
         <button type="button" class="step-dropdown-btn" id="toggleStepsBtn">
-          <span>বিস্তারিত / Step-by-Step (Formula → Calculation → Answer)</span>
-          <span>${state.stepsExpanded ? '▲' : '▼'}</span>
+          <div style="text-align:left;">
+            <div>${isBn ? `বিস্তারিত / Step-by-Step (${stepList.length} ধাপ)` : `Detailed Step-by-Step (${stepList.length} Steps)`}</div>
+            <div style="font-size:11px;font-weight:500;opacity:0.82;margin-top:2px;">${isBn ? 'ট্যাপ করে সূত্র, ধাপে ধাপে হিসাব ও পরীক্ষার টিপস দেখুন' : 'Tap to view Given & Formula → Calculation → Final Answer → Tip'}</div>
+          </div>
+          <span style="font-size:14px;">${state.stepsExpanded ? '▲' : '▼'}</span>
         </button>
 
         <div class="steps-panel ${state.stepsExpanded ? 'open' : ''}" id="stepsPanel">
-          ${formulaHtml}
+          ${givenHtml}
           ${stepsHtml}
+          ${finalBoxHtml}
+          ${tipHtml}
         </div>
       </div>
     `;
   }
 
   // =========================================================================
-  // TAB 3A: INTERACTIVE FORMULAS (EVERY FORMULA CALCULATES INLINE)
+  // TAB 3A: INTERACTIVE FORMULAS (40 FORMULAS — EVERY FORMULA CALCULATES INLINE)
   // =========================================================================
   function renderFormulaFilters() {
-    const allCats = ['All', 'Algebra', 'Geometry', 'Trigonometry', 'Calculus', 'Matrix & Vector', 'Finance ৳'];
+    const allCats = [
+      { id: 'All', label: 'সব (All)' },
+      { id: 'Accounting', label: 'Accounting (হিসাববিজ্ঞান)' },
+      { id: 'Algebra', label: 'Algebra' },
+      { id: 'Trigonometry', label: 'Trigonometry' },
+      { id: 'Geometry', label: 'Geometry' },
+      { id: 'Statistics', label: 'Statistics' },
+      { id: 'Calculus', label: 'Calculus' },
+      { id: 'Matrix & Vector', label: 'Matrix & Vector' }
+    ];
     // Hide Calculus & Matrix clutter for School/College by default
     const visibleCats = state.level === 'school'
-      ? allCats.filter((c) => c !== 'Calculus' && c !== 'Matrix & Vector')
+      ? allCats.filter((c) => c.id !== 'Calculus' && c.id !== 'Matrix & Vector')
       : allCats;
 
-    if (!visibleCats.includes(state.formulaFilter)) state.formulaFilter = 'All';
+    if (!visibleCats.some((c) => c.id === state.formulaFilter)) state.formulaFilter = 'All';
 
     $('formulaFilterRow').innerHTML = visibleCats
-      .map((cat) => `<button type="button" class="mini-chip ${state.formulaFilter === cat ? 'active-chip' : ''}" data-fcat="${cat}">${cat}</button>`)
+      .map((cat) => `<button type="button" class="mini-chip ${state.formulaFilter === cat.id ? 'active-chip' : ''}" data-fcat="${cat.id}">${cat.label}</button>`)
       .join('');
   }
 
   function renderFormulasList() {
     const query = ($('formulaSearchInput').value || '').trim().toLowerCase();
     const list = window.AxiomMath.INTERACTIVE_FORMULAS.filter((f) => {
-      // Hide Calculus clutter for School unless actively searching
       if (state.level === 'school' && !query && (f.category === 'Calculus' || f.category === 'Matrix & Vector')) {
         return false;
       }
       if (state.formulaFilter !== 'All' && f.category !== state.formulaFilter) return false;
       if (query) {
-        return f.title.toLowerCase().includes(query) || f.category.toLowerCase().includes(query);
+        const hay = `${f.title} ${f.category} ${f.keywords || ''}`.toLowerCase();
+        return hay.includes(query);
       }
       return true;
     });
 
-    // Prioritize formulas matching current academic level
+    // Prioritize Accounting first for Accounting/General users, else match current level
     list.sort((a, b) => {
+      if (state.level === 'general') {
+        const aAcc = a.category === 'Accounting' ? 0 : 1;
+        const bAcc = b.category === 'Accounting' ? 0 : 1;
+        if (aAcc !== bAcc) return aAcc - bAcc;
+      }
       const aMatch = a.levels.includes(state.level) ? 0 : 1;
       const bMatch = b.levels.includes(state.level) ? 0 : 1;
       return aMatch - bMatch;
     });
 
+    const countEl = $('formulaCountLabel');
+    if (countEl) {
+      countEl.textContent = `${list.length} টি সূত্র পাওয়া গেছে • যেকোনো কার্ডে ট্যাপ করে সরাসরি অফলাইনে হিসাব করুন`;
+    }
+
     const container = $('formulasList');
     if (!list.length) {
-      container.innerHTML = `<div class="card" style="text-align:center;color:var(--ink-secondary);">No matching formulas found.</div>`;
+      container.innerHTML = `<div class="card" style="text-align:center;color:var(--ink-secondary);">কোনো সূত্র পাওয়া যায়নি। অন্য বাংলা বা ইংরেজি শব্দ দিয়ে খুঁজুন।</div>`;
       return;
     }
 
@@ -1251,6 +1367,7 @@ Problem: ${problem || 'Solve the math problem in the attached image.'}`;
         case 'open_graph': switchTab('formulas'); switchSubTab('graph'); break;
         case 'open_geometry': switchTab('formulas'); switchSubTab('geometry'); break;
         case 'open_formulas': switchTab('formulas'); switchSubTab('formulas'); break;
+        case 'open_accounting_formulas': switchTab('formulas'); switchSubTab('formulas'); state.formulaFilter = 'Accounting'; state.expandedFormulaId = 'acc_equation'; renderFormulaFilters(); renderFormulasList(); break;
         case 'open_matrix': switchTab('formulas'); switchSubTab('formulas'); state.formulaFilter = 'Matrix & Vector'; renderFormulaFilters(); renderFormulasList(); break;
         case 'open_finance': switchTab('formulas'); switchSubTab('finance'); state.financeModeId = 'vat'; renderFinanceUi(); break;
         case 'open_finance_profit': switchTab('formulas'); switchSubTab('finance'); state.financeModeId = 'profit'; renderFinanceUi(); break;
@@ -1275,9 +1392,9 @@ Problem: ${problem || 'Solve the math problem in the attached image.'}`;
             haptic();
             state.is2nd = !state.is2nd;
             $('key2ndBtn').classList.toggle('active-toggle', state.is2nd);
-            $('keySinBtn').textContent = state.is2nd ? 'sin⁻¹' : 'sin';
-            $('keyCosBtn').textContent = state.is2nd ? 'cos⁻¹' : 'cos';
-            $('keyTanBtn').textContent = state.is2nd ? 'tan⁻¹' : 'tan';
+            $('keySinBtn').textContent = state.is2nd ? 'sin⁻¹' : 'sin θ';
+            $('keyCosBtn').textContent = state.is2nd ? 'cos⁻¹' : 'cos θ';
+            $('keyTanBtn').textContent = state.is2nd ? 'tan⁻¹' : 'tan θ';
             break;
           case 'fraction':
             insertAtCursor('()/()', -4); // places cursor cleanly inside numerator (|)/()
@@ -1337,6 +1454,13 @@ Problem: ${problem || 'Solve the math problem in the attached image.'}`;
       $('solverInput').value = '';
       state.lastSolution = null;
       renderSolutionCard();
+    });
+    $('solverBranchRow').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-sbranch]');
+      if (!chip) return;
+      state.solverBranch = chip.dataset.sbranch;
+      renderSolverBranches();
+      renderSolverSamples();
     });
     $('solverSamplesRow').addEventListener('click', (e) => {
       const chip = e.target.closest('[data-sample]');
@@ -1530,6 +1654,7 @@ Problem: ${problem || 'Solve the math problem in the attached image.'}`;
     renderCalcUtilityStrip();
     renderExpressionWithCursor();
     evaluateCalcLive();
+    renderSolverBranches();
     renderSolverSamples();
     renderFormulaFilters();
     renderFormulasList();

@@ -1,5 +1,5 @@
 /* Axiom Math PWA Service Worker — 100% Offline Core + Bulletproof KaTeX & mathjs Caching */
-const CACHE_NAME = 'axiom-math-pwa-v1';
+const CACHE_NAME = 'axiom-math-pwa-v3';
 
 const APP_SHELL_ASSETS = [
   './',

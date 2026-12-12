@@ -103,7 +103,10 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
+  height: 100dvh;
   width: 100%;
+  position: fixed;
+  inset: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -140,11 +143,12 @@ button {
 .app-shell {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
   height: 100vh;
+  height: 100dvh;
   max-height: 100dvh;
   width: 100%;
   background: var(--bg);
+  overflow: hidden;
 }
 
 .app-header {
@@ -159,21 +163,23 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 50px;
-  padding: 0 12px;
-  gap: 8px;
+  flex-wrap: nowrap;
+  height: 48px;
+  padding: 0 10px;
+  gap: 6px;
 }
 
 .brand-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 8px;
   background: var(--primary);
   color: var(--on-primary);
@@ -181,39 +187,43 @@ button {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 15px;
   flex-shrink: 0;
 }
 
 .brand-title {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 18px;
+  font-size: clamp(14.5px, 4.1vw, 18px);
   font-weight: 700;
   letter-spacing: -0.02em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--ink);
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: nowrap;
+  gap: 5px;
   flex-shrink: 0;
 }
 
 .header-pill {
-  height: 32px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 9px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-muted);
   color: var(--ink);
-  font-size: 11px;
+  font-size: clamp(10.5px, 2.8vw, 11.5px);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: transform 0.1s ease, background 0.15s ease;
 }
 
@@ -228,8 +238,8 @@ button {
 }
 
 .header-icon-btn {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-muted);
@@ -237,11 +247,30 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   transition: transform 0.1s ease;
 }
 
 .header-icon-btn:active {
   transform: scale(0.94);
+}
+
+@media (max-width: 385px) {
+  .header-row {
+    padding: 0 8px;
+    gap: 5px;
+  }
+  .header-pill {
+    padding: 0 7px;
+  }
+  #headerThemeText {
+    display: none;
+  }
+  #headerThemeBtn {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
 }
 
 .offline-strip {
@@ -367,22 +396,22 @@ button {
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding: 8px 10px 8px;
-  gap: 7px;
+  padding: 6px 10px 6px;
+  gap: 6px;
   overflow: hidden;
 }
 
 .calc-display-card {
-  flex: 1 1 28%;
-  min-height: 112px;
-  max-height: 220px;
+  flex: 0 0 auto;
+  min-height: clamp(122px, 20dvh, 172px);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 10px 14px;
+  border-radius: 16px;
+  padding: 10px 12px 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 5px;
   box-shadow: var(--shadow);
   overflow: hidden;
 }
@@ -391,14 +420,23 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.calc-display-top::-webkit-scrollbar {
+  display: none;
 }
 
 .calc-badges {
   display: flex;
   align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .mini-chip {
@@ -413,6 +451,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .mini-chip.active-chip {
@@ -427,14 +467,19 @@ button {
   border-color: transparent;
 }
 
-/* Tap-Anywhere Editable Expression Line (Zero System Keyboard) */
+/* Tap-Anywhere Editable Expression Line (Zero System Keyboard, Zero Clipping) */
 .expr-editable-wrap {
   width: 100%;
+  min-height: 34px;
   overflow-x: auto;
+  overflow-y: visible;
   scrollbar-width: none;
-  text-align: right;
-  padding: 4px 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 3px 2px;
   cursor: text;
+  flex-shrink: 0;
 }
 
 .expr-editable-wrap::-webkit-scrollbar {
@@ -447,7 +492,8 @@ button {
   justify-content: flex-end;
   min-width: 100%;
   font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(19px, 5vw, 26px);
+  font-size: clamp(19px, 5vw, 25px);
+  line-height: 1.25;
   font-weight: 600;
   color: var(--ink);
   letter-spacing: -0.01em;
@@ -483,12 +529,17 @@ button {
 
 .katex-preview-line {
   font-size: 12px;
+  line-height: 1.3;
   color: var(--ink-secondary);
   text-align: right;
-  min-height: 18px;
   overflow-x: auto;
   scrollbar-width: none;
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.katex-preview-line:empty {
+  display: none;
 }
 
 .katex-preview-line::-webkit-scrollbar {
@@ -497,16 +548,18 @@ button {
 
 .calc-result-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   border-top: 1px dashed var(--border);
   padding-top: 6px;
+  flex-shrink: 0;
 }
 
 .calc-result-value {
   font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(22px, 6vw, 31px);
+  font-size: clamp(22px, 5.8vw, 30px);
+  line-height: 1.2;
   font-weight: 700;
   color: var(--primary);
   text-align: right;
@@ -518,7 +571,7 @@ button {
 
 .calc-result-value.error-text {
   color: var(--crimson);
-  font-size: 15px;
+  font-size: 14.5px;
 }
 
 /* Academic Level Quick Bar + Memory Bar */
@@ -538,7 +591,7 @@ button {
 
 .util-pill {
   flex: 0 0 auto;
-  height: 28px;
+  height: 27px;
   padding: 0 9px;
   border-radius: 10px;
   background: var(--surface);
@@ -573,18 +626,18 @@ button {
   display: none;
 }
 
-/* Core Tactile Keypad (Flex-fills remaining height with zero scroll) */
+/* Core Tactile Keypad (Flex-fills remaining 100dvh space with zero scroll) */
 .keypad-grid {
-  flex: 1 1 56%;
+  flex: 1 1 0;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
 }
 
 .key-btn {
-  border-radius: 14px;
+  border-radius: 13px;
   border: 1px solid var(--border);
   background: var(--key-digit);
   color: var(--ink);
@@ -607,8 +660,8 @@ button {
 .key-btn.sci-key {
   background: var(--key-sci);
   font-size: clamp(11px, 3vw, 13px);
-  height: clamp(32px, 4.8dvh, 40px);
-  border-radius: 11px;
+  height: clamp(29px, 4.2dvh, 38px);
+  border-radius: 10px;
   font-weight: 700;
 }
 
@@ -630,6 +683,11 @@ button {
   border-color: transparent;
   font-size: clamp(20px, 5vw, 24px);
   font-weight: 700;
+}
+
+.calc-equals-bar {
+  flex: 0 0 clamp(38px, 5.6dvh, 48px);
+  border-radius: 13px;
 }
 
 .key-btn.active-toggle {
@@ -927,6 +985,33 @@ button {
   justify-content: center;
   flex-shrink: 0;
   margin-top: 1px;
+}
+
+.step-section-box {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.step-section-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.01em;
+}
+
+.step-tip-box {
+  background: var(--amber-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 /* Interactive Formulas Accordion Cards */

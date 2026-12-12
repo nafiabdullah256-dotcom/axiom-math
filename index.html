@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#234B9E" id="metaThemeColor" />
   <meta name="description" content="Axiom Math — Ultra-fast 100% offline hybrid math studio for Bangladeshi students & accounting users. Scientific Calculator, AI Solver (BN/EN), Interactive Formulas, 2D Graphs, Geometry, and Finance." />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Axiom Math" />
 
   <title>Axiom Math — Hybrid Math Studio</title>
 
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./pwa-icon.svg" />
-  <link rel="apple-touch-icon" href="./pwa-icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="pwa-icon.svg" />
+  <link rel="apple-touch-icon" href="pwa-icon-192.png" />
 
   <!-- Bundled & SW-Cached Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -123,12 +124,12 @@
             <!-- Academic Level Quick Shortcuts & Memory Strip -->
             <div class="calc-utility-strip" id="calcUtilityStrip"></div>
 
-            <!-- Collapsible Scientific Key Strip -->
+            <!-- Collapsible Scientific Key Strip (Visible by default with sin θ, cos θ, tan θ) -->
             <div class="sci-grid" id="sciGrid">
               <button type="button" class="key-btn sci-key" id="key2ndBtn" data-action="2nd">2nd</button>
-              <button type="button" class="key-btn sci-key" id="keySinBtn" data-sci="sin">sin</button>
-              <button type="button" class="key-btn sci-key" id="keyCosBtn" data-sci="cos">cos</button>
-              <button type="button" class="key-btn sci-key" id="keyTanBtn" data-sci="tan">tan</button>
+              <button type="button" class="key-btn sci-key" id="keySinBtn" data-sci="sin">sin θ</button>
+              <button type="button" class="key-btn sci-key" id="keyCosBtn" data-sci="cos">cos θ</button>
+              <button type="button" class="key-btn sci-key" id="keyTanBtn" data-sci="tan">tan θ</button>
               <button type="button" class="key-btn sci-key" data-token="sqrt(">√</button>
 
               <button type="button" class="key-btn sci-key" data-action="fraction" title="Stacked Fraction">
@@ -174,8 +175,8 @@
               <button type="button" class="key-btn danger-key" data-action="backspace" aria-label="Backspace">⌫</button>
             </div>
 
-            <!-- Dedicated Full-Width Equals Bar (or merged neatly — let's keep 5th row crisp!) -->
-            <button type="button" class="key-btn equals-key" style="flex:0 0 clamp(42px, 6.2dvh, 52px);border-radius:14px;" data-action="equals" id="calcEqualsBtn">=</button>
+            <!-- Dedicated Full-Width Equals Bar -->
+            <button type="button" class="key-btn equals-key calc-equals-bar" data-action="equals" id="calcEqualsBtn">=</button>
           </div>
         </section>
 
@@ -194,11 +195,11 @@
                   <button type="button" class="mini-chip active-chip" id="openApiKeyBtn">Gemini Key</button>
                 </div>
 
-                <textarea id="solverInput" class="textarea-field font-mono" placeholder="Write any equation, NCTB math, calculus, matrix, or word problem... e.g. x^2 - 5x + 6 = 0"></textarea>
+                <textarea id="solverInput" class="textarea-field font-mono" placeholder="যেকোনো গণিত, জ্যামিতি, ত্রিকোণমিতি (sin θ, cos θ) বা হিসাববিজ্ঞান (Accounting) প্রশ্ন লিখুন… e.g. x^2 - 5x + 6 = 0"></textarea>
 
                 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;">
                   <button type="button" class="btn-primary" id="solverSubmitBtn" style="flex:1 1 180px;">
-                    <span>✦ Solve in 1 Sentence</span>
+                    <span>✦ সমাধান করুন (Solve in 1 Sentence)</span>
                   </button>
                   <label class="btn-outline" style="cursor:pointer;">
                     <input type="file" id="solverPhotoInput" accept="image/*" style="display:none;" />
@@ -214,7 +215,8 @@
                 </div>
 
                 <div style="margin-top:12px;">
-                  <div class="field-label">Quick Samples (Level-Aware)</div>
+                  <div class="field-label">বিষয়ভিত্তিক উদাহরণ (Bangladesh Syllabus: Accounting, Geometry, Trig, Algebra)</div>
+                  <div class="chip-row" id="solverBranchRow" style="margin-bottom:7px;"></div>
                   <div class="chip-row" id="solverSamplesRow"></div>
                 </div>
               </div>
@@ -242,8 +244,9 @@
               <!-- Sub-tab 1: Interactive Formulas -->
               <div id="subtab-formulas" class="subtab-pane" style="display:flex;flex-direction:column;gap:12px;">
                 <div class="card" style="padding:12px 14px;">
-                  <input type="search" id="formulaSearchInput" class="input-field" placeholder="Search formula (Quadratic, Trigonometry, Calculus, VAT, Interest...)" />
+                  <input type="search" id="formulaSearchInput" class="input-field" placeholder="সূত্র খুঁজুন (Accounting, অবচয়, COGS, sin θ, ত্রিভুজ, ভ্যাট, দ্বিঘাত…)" />
                   <div class="chip-row" id="formulaFilterRow" style="margin-top:9px;"></div>
+                  <div id="formulaCountLabel" style="font-size:11.5px;color:var(--ink-secondary);margin-top:8px;"></div>
                 </div>
                 <div id="formulasList" style="display:flex;flex-direction:column;gap:10px;"></div>
               </div>
@@ -370,14 +373,14 @@
     <div class="modal-card">
       <div>
         <h2 class="section-title" id="levelModalTitle">আপনি কোন পর্যায়ের শিক্ষার্থী?</h2>
-        <p class="section-subtitle">Select Your Academic Level — automatically sets DEG/RAD &amp; highlights your toolkit.</p>
+        <p class="section-subtitle">Select Your Academic Level — আপনার পর্যায় অনুযায়ী সঠিক কোণ (Degree/Radian) ও প্রয়োজনীয় সূত্র অটোমেটিক সেট হবে।</p>
       </div>
 
       <button type="button" class="option-card" data-level="school">
         <div class="swatch-dot" style="background:var(--primary-container);color:var(--primary);font-weight:700;">6-12</div>
         <div style="flex:1;">
           <div style="font-weight:700;font-size:14px;">School / College (Class 6–12)</div>
-          <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Auto DEG • Highlights NCTB Algebra, Geometry &amp; Trig • Hides Calculus clutter</div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Auto Degree (DEG) • NCTB Algebra, Geometry, Trigonometry (sin θ, cos θ) ও হিসাববিজ্ঞান সূত্র</div>
         </div>
       </button>
 
@@ -385,23 +388,27 @@
         <div class="swatch-dot" style="background:var(--emerald-bg);color:var(--emerald);font-weight:700;">∫dx</div>
         <div style="flex:1;">
           <div style="font-weight:700;font-size:14px;">University / Higher Math</div>
-          <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Auto RAD • Unlocks Calculus (∫, d/dx, lim), Matrix &amp; Vector tools</div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Auto Radian (RAD) • Calculus (∫, d/dx, lim), Matrix ও Vector টুলস আনলক করে</div>
         </div>
       </button>
 
       <button type="button" class="option-card" data-level="general">
         <div class="swatch-dot" style="background:var(--amber-bg);color:var(--amber);font-weight:700;">৳</div>
         <div style="flex:1;">
-          <div style="font-weight:700;font-size:14px;">General / Accounting User</div>
-          <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Clean daily math layout prioritizing Finance &amp; Accounting (৳) toolkit</div>
+          <div style="font-weight:700;font-size:14px;">General / Accounting User (হিসাববিজ্ঞান)</div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">Auto Degree (DEG) • SSC/HSC/BBA Accounting-এর ১৬+ সূত্র (COGS, অবচয়, অনুপাত, ভ্যাট, EMI ৳) সবার আগে</div>
         </div>
       </button>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid var(--border);">
-        <span style="font-size:12.5px;font-weight:600;">Angle Mode (কোণ):</span>
-        <div class="lang-toggle-pill">
-          <button type="button" class="lang-seg" id="modalDegBtn">DEG</button>
-          <button type="button" class="lang-seg" id="modalRadBtn">RAD</button>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12.5px;font-weight:700;">কোণ পরিমাপ: Degree (DEG) বনাম Radian (RAD)</div>
+        <div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.5;">
+          • <strong>Degree (DEG — ডিগ্রি, 0°–360°):</strong> স্কুল-কলেজ, জ্যামিতি ও সাধারণ ত্রিকোণমিতির জন্য (যেমন <code>sin 30° = 0.5</code>)।<br/>
+          • <strong>Radian (RAD — রেডিয়ান, π এককে):</strong> বিশ্ববিদ্যালয় ও Calculus-এর জন্য (<code>π rad = 180°</code>, যেমন <code>sin(π/6) = 0.5</code>)।
+        </div>
+        <div class="lang-toggle-pill" style="width:100%;">
+          <button type="button" class="lang-seg" id="modalDegBtn" style="flex:1;">Degree (DEG • স্কুল)</button>
+          <button type="button" class="lang-seg" id="modalRadBtn" style="flex:1;">Radian (RAD • ভার্সিটি)</button>
         </div>
       </div>
 
